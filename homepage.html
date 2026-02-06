@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Integrated Pet Care Dashboard</title>
+    <link rel="website icon" type="png" href="logo.png">
+    <script type="text/javascript">
+ 
+</script>
+
+    <style>
+        /* RESET */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f6f8;
+}
+
+/* LAYOUT */
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 230px;
+    background: #2f8f5b;
+    color: #fff;
+    padding: 20px;
+    flex-shrink: 0;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.sidebar nav a {
+    display: block;
+    padding: 12px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+.sidebar nav a.active,
+.sidebar nav a:hover {
+    background: #fff;
+    color: #2f8f5b;
+    font-weight: bold;
+}
+
+.logout {
+    margin-top: 30px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1;
+    padding: 30px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.main-content h2 {
+    text-align: center;
+}
+
+/* CARD */
+.card {
+    display: none;
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 500px;
+    margin-top: 20px;
+}
+
+/* FORM */
+input,
+textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button.primary-btn {
+    padding: 12px;
+    background: #2f8f5b;
+    color: #fff;
+    border: none;
+    width: 100%;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+/* CALENDAR STYLES */
+.appointment-calendar-wrapper {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.calendar-header h4 {
+    margin: 0;
+    font-size: 18px;
+    color: #2f8f5b;
+    flex: 1;
+    text-align: center;
+}
+
+.calendar-nav-btn {
+    background: #2f8f5b;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+
+.calendar-nav-btn:hover {
+    background: #1f6a3f;
+}
+
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.day-header {
+    text-align: center;
+    font-weight: bold;
+    color: #2f8f5b;
+    padding: 8px 0;
+    border-bottom: 2px solid #2f8f5b;
+}
+
+.calendar-grid {
+    display: contents;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    background: white;
+    transition: all 0.3s;
+}
+
+.calendar-day:hover {
+    background: #e8f5e9;
+    border-color: #2f8f5b;
+}
+
+.calendar-day.other-month {
+    color: #bbb;
+    background: #f5f5f5;
+    cursor: default;
+}
+
+.calendar-day.today {
+    background: #c8e6c9;
+    border-color: #2f8f5b;
+    font-weight: bold;
+}
+
+.calendar-day.selected {
+    background: #2f8f5b;
+    color: white;
+    font-weight: bold;
+}
+
+.calendar-day.has-event::after {
+    content: "•";
+    position: absolute;
+    margin-top: 12px;
+    color: #f44336;
+    font-size: 18px;
+}
+
+.calendar-day.full {
+    background: #ffcdd2 !important;
+    border-color: #f44336 !important;
+}
+
+.calendar-day .appointment-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: #2f8f5b;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.calendar-day .appointment-badge.full {
+    background: #f44336;
+}
+
+.selected-date-info {
+    background: #e8f5e9;
+    padding: 12px;
+    border-radius: 6px;
+    border-left: 4px solid #2f8f5b;
+}
+
+.selected-date-info .appointment-count {
+    font-weight: bold;
+    color: #2f8f5b;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #c8e6c9;
+}
+
+.selected-date-info .full-day-warning {
+    background: #ffebee;
+    border-left: 4px solid #f44336;
+    padding: 10px;
+    border-radius: 4px;
+    color: #c62828;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.appointments-list {
+    margin-top: 20px;
+}
+
+.appointments-list h4 {
+    color: #2f8f5b;
+    margin-bottom: 10px;
+}
+
+.appointment-item {
+    background: #f5f5f5;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    border-left: 4px solid #2f8f5b;
+}
+
+.appointment-item .vet-name {
+    font-weight: bold;
+    color: #333;
+}
+
+.appointment-item .appt-time {
+    color: #666;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.appointment-item .appt-notes {
+    color: #888;
+    font-size: 13px;
+    margin-top: 5px;
+    font-style: italic;
+}
+
+.no-appointments {
+    color: #999;
+    font-style: italic;
+    padding: 10px;
+}
+
+.add-appointment-form button.primary-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.add-appointment-form button.primary-btn:disabled:hover {
+    background: #ccc;
+}
+
+/* ========================= */
+/* 📱 MOBILE RESPONSIVE */
+/* ========================= */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        text-align: center;
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .sidebar nav a {
+        flex: 1 1 45%;
+        margin-bottom: 0;
+        text-align: center;
+    }
+
+    .logout {
+        margin-top: 20px;
+    }
+}
+
+/* 📱 EXTRA SMALL PHONES */
+@media (max-width: 480px) {
+    .sidebar nav a {
+        flex: 1 1 100%;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2>🐾 PetCare</h2>
+        <nav>
+            <a href="#" data-section="dashboard">📊 Dashboard</a>
+            <a href="#" data-section="pets">🐶 My Pets</a>
+            <a href="#" data-section="appointments">📅 Appointments</a>
+            <a href="#" data-section="records">📋 Medical Records</a>
+            <a href="#" data-section="profile">👤 My Profile</a>
+        </nav>
+        <button class="logout">Logout</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <h2>Welcome, <span id="welcomeName">User</span> 👋</h2>
+
+        <section class="card" id="dashboard">
+            <h3>Dashboard</h3>
+            <p>Welcome to your Pet Care Dashboard.</p>
+        </section>
+
+       <section class="card" id="profile">
+    <h3>👤 My Profile</h3>
+    <p><b>Name:</b> <span id="profileName">N/A</span></p>
+    <p><b>Email:</b> <span id="profileEmail">N/A</span></p>
+</section>
+
+
+        <section class="card" id="pets">
+            <h3>🐶 My Pets</h3>
+            <input id="petName" placeholder="Pet Name">
+            <input id="petBreed" placeholder="Breed">
+            <button class="primary-btn" onclick="savePet()">Save Pet</button>
+        </section>
+
+        <section class="card" id="appointments">
+            <h3>📅 Appointments</h3>
+            
+            <!-- Calendar Section -->
+            <div class="appointment-calendar-wrapper">
+                <div class="calendar-header">
+                    <button class="calendar-nav-btn" id="prevMonth">◀ Prev</button>
+                    <h4 id="currentMonth"></h4>
+                    <button class="calendar-nav-btn" id="nextMonth">Next ▶</button>
+                </div>
+                <div class="calendar-days">
+                    <div class="day-header">Sun</div>
+                    <div class="day-header">Mon</div>
+                    <div class="day-header">Tue</div>
+                    <div class="day-header">Wed</div>
+                    <div class="day-header">Thu</div>
+                    <div class="day-header">Fri</div>
+                    <div class="day-header">Sat</div>
+                    <div id="calendarDays" class="calendar-grid"></div>
+                </div>
+            </div>
+
+            <!-- Selected Date Info -->
+            <div id="selectedDateInfo" class="selected-date-info" style="margin-top: 20px;">
+                <h4>Selected Date: <span id="selectedDateDisplay">None</span></h4>
+                <div class="appointment-count">
+                    Appointments booked: <span id="appointmentCountDisplay">0</span> / 20
+                </div>
+                <div id="fullDayWarning" class="full-day-warning" style="display: none;">
+                    ⚠️ This day is fully booked (20/20)
+                </div>
+            </div>
+
+            <!-- Appointments for Selected Day -->
+            <div id="appointmentsForDay" class="appointments-list">
+                <h4>Appointments for this day:</h4>
+                <div id="appointmentsList"></div>
+            </div>
+
+            <!-- Add New Appointment -->
+            <div class="add-appointment-form" style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 20px;">
+                <h4>Add New Appointment</h4>
+                <input id="appointmentVet" placeholder="Veterinarian Name" style="margin-top: 10px;">
+                <input id="appointmentTime" placeholder="Time (HH:MM)" style="margin-top: 10px;">
+                <textarea id="appointmentNotes" placeholder="Notes" style="margin-top: 10px;"></textarea>
+                <button class="primary-btn" id="bookAppointmentBtn" onclick="saveAppointment()">Book Appointment</button>
+            </div>
+        </section>
+
+        <section class="card" id="records">
+            <h3>📋 Medical Records</h3>
+            <input id="recordPetName" placeholder="Pet name">
+            <textarea id="recordDiagnosis" placeholder="Diagnosis"></textarea>
+            <button class="primary-btn" onclick="saveRecord()">Save Record</button>
+        </section>
+    </main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyChO_Ngf3HslPuKegPQ5OU4BJJ4qqpdjP8",
+    authDomain: "jetlag-3d150.firebaseapp.com",
+    projectId: "jetlag-3d150",
+    storageBucket: "jetlag-3d150.appspot.com",
+    messagingSenderId: "257766693808",
+    appId: "1:257766693808:web:13f82447164461a9f09475"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth();
+const db = getFirestore();
+
+/* ---------- AUTH ---------- */
+// Firebase auth check
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    // ✅ ALWAYS available from Firebase Auth
+    document.getElementById("welcomeName").innerText =
+        user.displayName || user.email;
+
+    document.getElementById("profileName").innerText =
+        user.displayName || "Not set";
+
+    document.getElementById("profileEmail").innerText =
+        user.email || "Not available";
+
+    // ✅ OPTIONAL: Load extra data from Firestore if exists
+    try {
+        const userRef = doc(db, "users", user.uid);
+        const snap = await getDoc(userRef);
+
+        if (snap.exists()) {
+            const data = snap.data();
+            document.getElementById("profileName").innerText =
+                data.displayName || user.displayName || "Not set";
+        }
+    } catch (error) {
+        console.log("No Firestore profile found (this is OK)");
+    }
+});
+
+/* ---------- SAVE FUNCTIONS ---------- */
+window.savePet = async () => {
+    const user = auth.currentUser;
+    await addDoc(collection(db, "pets"), {
+        name: petName.value,
+        breed: petBreed.value,
+        uid: user.uid,
+        createdAt: serverTimestamp()
+    });
+    alert("Pet saved");
+};
+
+window.saveAppointment = async () => {
+    const user = auth.currentUser;
+    if (!window.selectedAppointmentDate) {
+        alert("Please select a date from the calendar");
+        return;
+    }
+    
+    // Check if day is full
+    const appointmentCount = window.appointmentCountForSelectedDay || 0;
+    const MAX_APPOINTMENTS = 20;
+    
+    if (appointmentCount >= MAX_APPOINTMENTS) {
+        alert(`This day is fully booked (${MAX_APPOINTMENTS} appointments). Please select a different date.`);
+        return;
+    }
+    
+    const vet = document.getElementById("appointmentVet").value;
+    const time = document.getElementById("appointmentTime").value;
+    const notes = document.getElementById("appointmentNotes").value;
+    
+    if (!vet || !time) {
+        alert("Please fill in Veterinarian and Time fields");
+        return;
+    }
+    
+    try {
+        await addDoc(collection(db, "appointments"), {
+            date: window.selectedAppointmentDate,
+            vet: vet,
+            time: time,
+            notes: notes,
+            uid: user.uid,
+            createdAt: serverTimestamp()
+        });
+        
+        // Clear form
+        document.getElementById("appointmentVet").value = "";
+        document.getElementById("appointmentTime").value = "";
+        document.getElementById("appointmentNotes").value = "";
+        
+        // Refresh all data to show updated counts
+        await loadAppointmentsData();
+        
+        // Refresh appointments display for selected day
+        displayAppointmentsForDay(window.selectedAppointmentDate);
+        alert("Appointment booked successfully!");
+    } catch (error) {
+        console.error("Error booking appointment:", error);
+        alert("Error booking appointment. Please try again.");
+    }
+};
+
+window.saveRecord = async () => {
+    const user = auth.currentUser;
+    await addDoc(collection(db, "medicalRecords"), {
+        petName: recordPetName.value,
+        diagnosis: recordDiagnosis.value,
+        uid: user.uid,
+        createdAt: serverTimestamp()
+    });
+    alert("Medical record saved");
+};
+
+/* ---------- UI ---------- */
+function showSection(id) {
+    document.querySelectorAll(".card").forEach(c => c.style.display = "none");
+    document.getElementById(id).style.display = "block";
+    document.querySelectorAll(".sidebar nav a").forEach(a =>
+        a.classList.toggle("active", a.dataset.section === id)
+    );
+}
+
+document.querySelectorAll(".sidebar nav a").forEach(link => {
+    link.onclick = e => {
+        e.preventDefault();
+        showSection(link.dataset.section);
+        
+        // Auto-load and display appointments when appointments section is clicked
+        if (link.dataset.section === "appointments") {
+            setTimeout(async () => {
+                // Make sure data is loaded
+                await loadAppointmentsData();
+                
+                // Auto-select today's date when appointments section is opened
+                const today = new Date();
+                const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                window.selectedAppointmentDate = todayStr;
+                renderCalendar();
+                displayAppointmentsForDay(todayStr);
+            }, 100);
+        }
+    };
+});
+
+document.querySelector(".logout").onclick = async () => {
+    await signOut(auth);
+    window.location.href = "login.html";
+};
+
+showSection("dashboard");
+
+/* ============ APPOINTMENT CALENDAR ============ */
+let currentDate = new Date();
+window.selectedAppointmentDate = null;
+window.allAppointmentsData = {};
+window.appointmentsData = {};
+
+function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const MAX_APPOINTMENTS = 20;
+    
+    // Update month/year display
+    const monthNames = ["January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"];
+    document.getElementById("currentMonth").textContent = `${monthNames[month]} ${year}`;
+    
+    // Get first day of month and number of days
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+    
+    const calendarGrid = document.getElementById("calendarDays");
+    calendarGrid.innerHTML = "";
+    
+    // Previous month's days
+    for (let i = firstDay - 1; i >= 0; i--) {
+        const dayEl = document.createElement("div");
+        dayEl.className = "calendar-day other-month";
+        dayEl.textContent = daysInPrevMonth - i;
+        calendarGrid.appendChild(dayEl);
+    }
+    
+    // Current month's days
+    const today = new Date();
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dayEl = document.createElement("div");
+        dayEl.className = "calendar-day";
+        dayEl.style.position = "relative";
+        dayEl.textContent = day;
+        
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        // Use ALL appointments count (from all users) to show if day is full
+        const totalAppointmentCount = window.allAppointmentsData && window.allAppointmentsData[dateStr] ? window.allAppointmentsData[dateStr].length : 0;
+        
+        // Check if today
+        if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+            dayEl.classList.add("today");
+        }
+        
+        // Check if has appointments (show badge with total count)
+        if (totalAppointmentCount > 0) {
+            dayEl.classList.add("has-event");
+            
+            // Add appointment count badge
+            const badge = document.createElement("div");
+            badge.className = "appointment-badge";
+            if (totalAppointmentCount >= MAX_APPOINTMENTS) {
+                badge.classList.add("full");
+                dayEl.classList.add("full");
+            }
+            badge.textContent = totalAppointmentCount;
+            dayEl.appendChild(badge);
+        }
+        
+        // Check if selected
+        if (window.selectedAppointmentDate === dateStr) {
+            dayEl.classList.add("selected");
+        }
+        
+        dayEl.addEventListener("click", () => {
+            document.querySelectorAll(".calendar-day").forEach(d => d.classList.remove("selected"));
+            dayEl.classList.add("selected");
+            window.selectedAppointmentDate = dateStr;
+            displayAppointmentsForDay(dateStr);
+        });
+        
+        calendarGrid.appendChild(dayEl);
+    }
+    
+    // Next month's days
+    const totalCells = calendarGrid.children.length;
+    for (let day = 1; day <= (42 - totalCells); day++) {
+        const dayEl = document.createElement("div");
+        dayEl.className = "calendar-day other-month";
+        dayEl.textContent = day;
+        calendarGrid.appendChild(dayEl);
+    }
+}
+
+function prevMonthHandler() {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar();
+}
+
+function nextMonthHandler() {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar();
+}
+
+async function displayAppointmentsForDay(dateStr) {
+    const user = auth.currentUser;
+    if (!user) {
+        console.warn("No user when trying to display appointments");
+        return;
+    }
+    
+    if (!dateStr) {
+        console.warn("No date string provided");
+        return;
+    }
+    
+    const MAX_APPOINTMENTS = 20;
+    
+    console.log(`\n=== DISPLAYING APPOINTMENTS FOR: ${dateStr} ===`);
+    console.log("All appointments data available:", window.allAppointmentsData);
+    
+    // Update selected date display
+    const [year, month, day] = dateStr.split("-");
+    const dateObj = new Date(year, parseInt(month) - 1, parseInt(day));
+    const monthNames = ["January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"];
+    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    
+    const displayDate = `${dayNames[dateObj.getDay()]}, ${monthNames[parseInt(month) - 1]} ${day}, ${year}`;
+    document.getElementById("selectedDateDisplay").textContent = displayDate;
+    console.log(`Updated display date to: ${displayDate}`);
+    
+    // Get TOTAL appointments for this date (all users) to check if full
+    let totalAppointmentCount = 0;
+    
+    if (window.allAppointmentsData && window.allAppointmentsData[dateStr]) {
+        totalAppointmentCount = window.allAppointmentsData[dateStr].length;
+    }
+    
+    console.log(`Total appointments for ${dateStr}: ${totalAppointmentCount}`);
+    
+    const isFull = totalAppointmentCount >= MAX_APPOINTMENTS;
+    
+    // Store count for saveAppointment function
+    window.appointmentCountForSelectedDay = totalAppointmentCount;
+    
+    // Update appointment count display (show total for this day)
+    const countDisplay = document.getElementById("appointmentCountDisplay");
+    if (countDisplay) {
+        countDisplay.textContent = totalAppointmentCount;
+        console.log(`✓ Updated count display to: ${totalAppointmentCount} / 20`);
+    } else {
+        console.error("❌ Element appointmentCountDisplay not found!");
+    }
+    
+    // Show/hide full day warning
+    const fullDayWarning = document.getElementById("fullDayWarning");
+    if (fullDayWarning) {
+        if (isFull) {
+            fullDayWarning.style.display = "block";
+            document.getElementById("bookAppointmentBtn").disabled = true;
+            console.log("⚠️ Day is FULL - button disabled");
+        } else {
+            fullDayWarning.style.display = "none";
+            document.getElementById("bookAppointmentBtn").disabled = false;
+            console.log("✓ Day has space - button enabled");
+        }
+    }
+    
+    // Fetch USER's own appointments for this date to display
+    const q = query(
+        collection(db, "appointments"),
+        where("uid", "==", user.uid),
+        where("date", "==", dateStr)
+    );
+    
+    const snapshot = await getDocs(q);
+    const appointmentsList = document.getElementById("appointmentsList");
+    
+    if (snapshot.empty) {
+        appointmentsList.innerHTML = '<div class="no-appointments">No appointments scheduled for this day</div>';
+        console.log("No user appointments for this day");
+    } else {
+        appointmentsList.innerHTML = "";
+        snapshot.forEach(doc => {
+            const appt = doc.data();
+            const apptEl = document.createElement("div");
+            apptEl.className = "appointment-item";
+            apptEl.innerHTML = `
+                <div class="vet-name">🏥 ${appt.vet}</div>
+                <div class="appt-time">⏰ ${appt.time || "Not specified"}</div>
+                ${appt.notes ? `<div class="appt-notes">📝 ${appt.notes}</div>` : ""}
+            `;
+            appointmentsList.appendChild(apptEl);
+        });
+        console.log(`Found ${snapshot.size} user appointments for this day`);
+    }
+    console.log(`=== END DISPLAY FOR: ${dateStr} ===\n`);
+}
+
+// Calendar navigation
+document.getElementById("prevMonth").addEventListener("click", prevMonthHandler);
+document.getElementById("nextMonth").addEventListener("click", nextMonthHandler);
+
+// Load appointments data on page load
+async function loadAppointmentsData() {
+    const user = auth.currentUser;
+    if (!user) {
+        console.log("No user logged in");
+        return;
+    }
+    
+    try {
+        // Load ALL appointments across all users (for counting full days)
+        console.log("Loading all appointments...");
+        const allApptSnapshot = await getDocs(collection(db, "appointments"));
+        window.allAppointmentsData = {};
+        
+        allApptSnapshot.forEach(doc => {
+            const appt = doc.data();
+            if (!window.allAppointmentsData[appt.date]) {
+                window.allAppointmentsData[appt.date] = [];
+            }
+            window.allAppointmentsData[appt.date].push(appt);
+        });
+        
+        console.log("All appointments data:", window.allAppointmentsData);
+        
+        // Load user's own appointments (for display)
+        console.log("Loading user's appointments...");
+        const userApptSnapshot = await getDocs(query(collection(db, "appointments"), where("uid", "==", user.uid)));
+        window.appointmentsData = {};
+        
+        userApptSnapshot.forEach(doc => {
+            const appt = doc.data();
+            if (!window.appointmentsData[appt.date]) {
+                window.appointmentsData[appt.date] = [];
+            }
+            window.appointmentsData[appt.date].push(appt);
+        });
+        
+        console.log("User appointments data:", window.appointmentsData);
+        
+        // Auto-display today's appointments
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        window.selectedAppointmentDate = todayStr;
+        renderCalendar();
+        
+        // Small delay to ensure DOM is updated before displaying
+        setTimeout(() => {
+            displayAppointmentsForDay(todayStr);
+        }, 50);
+        
+    } catch (error) {
+        console.error("Error loading appointments:", error);
+    }
+}
+
+// Load data when user is authenticated
+if (auth.currentUser) {
+    loadAppointmentsData();
+}
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        loadAppointmentsData();
+    }
+});
+</script>
+
+</body>
+</html>
